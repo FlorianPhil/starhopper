@@ -156,18 +156,35 @@ button:disabled {
   margin-right: 3px;
 }
 .modes {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   border-top: 1px solid #40515a;
-  flex-wrap: wrap;
 }
 .modes button {
-  flex: 1 1 18%;
-  padding: 4px 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  min-height: 57px;
+  padding: 3px 1px;
   border: 0;
   border-right: 1px solid #3b4c54;
   background: #19272e;
   border-radius: 0;
-  font-size: 13px;
+  font-size: 10px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.modes button img {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+  border: 1px solid #60747a;
+  border-radius: 50%;
+  background: #17272e;
 }
 .modes button:last-child {
   border-right: 0;
@@ -250,7 +267,7 @@ h1 {
 }
 #pads {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 #pads button {
@@ -258,12 +275,13 @@ h1 {
   position: relative;
   overflow: hidden;
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: stretch;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
   gap: 9px;
-  min-height: 79px;
-  padding: 12px 12px 10px;
+  min-width: 0;
+  min-height: 70px;
+  padding: 9px;
   text-align: left;
   border-radius: 7px;
   background: linear-gradient(160deg, #283741, #1e2b33);
@@ -273,13 +291,33 @@ h1 {
     0 2px 0 #080f14;
 }
 .pad-name {
+  display: block;
+  width: 100%;
   font-size: 15px;
   font-weight: 690;
   line-height: 1.18;
   letter-spacing: -0.015em;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.pad-icon {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #60747a;
+  background: #17272e;
+}
+.pad-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  flex: 1;
+  gap: 7px;
 }
 .clip-preview {
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 8px;
   min-height: 13px;
   color: var(--bank);
@@ -380,13 +418,32 @@ input {
   #caption {
     display: none;
   }
+  #pads button {
+    gap: 7px;
+    padding: 8px;
+  }
+  .pad-name {
+    font-size: 14px;
+  }
 }
 @media (max-width: 340px) {
-  #pads {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .clip-preview {
+    gap: 5px;
+  }
+  .waveform {
+    gap: 0;
   }
   .modes button {
-    font-size: 11px;
+    font-size: 9px;
+  }
+  #pads button {
+    gap: 7px;
+    padding: 8px;
+  }
+  .pad-icon {
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
   }
   .waveform i {
     width: 1.5px;
@@ -401,6 +458,9 @@ input {
   }
   .screen {
     padding: 14px 20px;
+  }
+  #pads {
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
   }
 }
 

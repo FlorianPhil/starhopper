@@ -8,19 +8,29 @@
   const status = document.querySelector("#pad-status");
   const packStatus = document.querySelector("#pack-status");
   const builtIn = [
-    ["Scanner", "Flight", "ops/scan"],
-    ["Shields", "Flight", "ops/shield"],
-    ["Thruster", "Flight", "ops/boost"],
-    ["Red alert", "Flight", "ops/alert"],
-    ["Radio signal", "Flight", "ops/signal"],
-    ["Confirmation", "Flight", "ops/confirm"],
-    ["Comet sighting", "Crew", "voice/v_evt_comet"],
-    ["Cookie asteroid", "Crew", "voice/v_evt_cookies"],
-  ].map(([name, group, file]) => ({
+    ["Scanner", "Flight", "ops/scan", "scanner"],
+    ["Shields", "Flight", "ops/shield", "shields"],
+    ["Thruster", "Flight", "ops/boost", "thruster"],
+    ["Red alert", "Flight", "ops/alert", "alert"],
+    ["Radio signal", "Flight", "ops/signal", "radio"],
+    ["Confirmation", "Flight", "ops/confirm", "confirm"],
+    ["Comet sighting", "Crew", "voice/v_evt_comet", "comet"],
+    ["Cookie asteroid", "Crew", "voice/v_evt_cookies", "cookie"],
+  ].map(([name, group, file, icon]) => ({
     name,
     group,
     data: "audio/" + file + ".mp3",
+    icon,
   }));
+  const groupIcons = {
+    Defense: "shields",
+    Weapons: "alert",
+    Engineering: "thruster",
+    Droids: "confirm",
+    Flight: "scanner",
+    Crew: "cookie",
+  };
+  const namedIcons = Object.fromEntries(builtIn.map((pad) => [pad.name, pad.icon]));
   const storedKey = new URL("personal-pad-pack", document.baseURI).href;
   const cacheName = "starhopper-personal-pads-v1";
   let charge;
@@ -29,6 +39,20 @@
   let active;
   let hit = 0;
   let revision = 0;
+
+  function trustedIcon(value) {
+    if (typeof value !== "string" || value.length > 3 * 1024 * 1024) return false;
+    const match = /^data:image\/webp;base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
+    if (!match || match[1].length % 4 !== 0) return false;
+    const padding = match[1].endsWith("==") ? 2 : match[1].endsWith("=") ? 1 : 0;
+    return match[1].length / 4 * 3 - padding <= 2 * 1024 * 1024;
+  }
+
+  function iconSource(pad) {
+    if (trustedIcon(pad.icon)) return pad.icon;
+    const key = namedIcons[pad.name] || groupIcons[pad.group] || "scanner";
+    return window.tripIcons?.[key] || `img/deck/${key}.webp`;
+  }
 
   function startCharge(button) {
     charge?.cancel();
@@ -54,9 +78,9 @@
           .context.decodeAudioData(await response.arrayBuffer());
         pad.duration = buffer.duration;
         const samples = buffer.getChannelData(0);
-        pad.peaks = Array.from({ length: 28 }, (_, index) => {
-          const first = Math.floor((samples.length * index) / 28);
-          const end = Math.floor((samples.length * (index + 1)) / 28);
+        pad.peaks = Array.from({ length: 16 }, (_, index) => {
+          const first = Math.floor((samples.length * index) / 16);
+          const end = Math.floor((samples.length * (index + 1)) / 16);
           let power = 0;
           for (let i = first; i < end; i += 24)
             power += samples[i] * samples[i];
@@ -151,13 +175,26 @@
       const button = document.createElement("button");
       button.setAttribute("aria-label", pad.name);
       button.dataset.bank = pad.group;
+      const icon = document.createElement("img");
+      icon.className = "pad-icon";
+      icon.src = iconSource(pad);
+      icon.onerror = () => {
+        icon.onerror = null;
+        const fallback = namedIcons[pad.name] || groupIcons[pad.group] || "scanner";
+        icon.src = window.tripIcons?.[fallback] || `img/deck/${fallback}.webp`;
+      };
+      icon.alt = "";
+      icon.setAttribute("aria-hidden", "true");
+      const copy = document.createElement("span");
+      copy.className = "pad-copy";
       const label = document.createElement("span");
       label.className = "pad-name";
       label.textContent = pad.name;
       pad.preview = document.createElement("span");
       pad.preview.className = "clip-preview";
       pad.preview.setAttribute("aria-hidden", "true");
-      button.append(label, pad.preview);
+      copy.append(label, pad.preview);
+      button.append(icon, copy);
       if (pad.peaks) paintWave(pad);
       const meter = document.createElement("span");
       meter.className = "pad-charge";
@@ -209,7 +246,12 @@
         !item.data.startsWith("data:audio/mpeg;base64,")
       )
         throw new Error("Invalid pad");
-      const pad = { name: item.name, group: item.group, data: item.data };
+      const pad = {
+        name: item.name,
+        group: item.group,
+        data: item.data,
+        icon: trustedIcon(item.icon) ? item.icon : undefined,
+      };
       const buffer = await decode(pad);
       sampleSeconds += buffer.duration;
       if (buffer.duration > 60 || sampleSeconds > 300)
@@ -232,7 +274,11 @@
       if (ticket !== revision) return;
       show(collection);
       try {
-        await (await caches.open(cacheName)).put(storedKey, new Response(json));
+        const saved = JSON.stringify({
+          version: 1,
+          pads: collection.map(({ name, group, data, icon }) => ({ name, group, data, icon })),
+        });
+        await (await caches.open(cacheName)).put(storedKey, new Response(saved));
         packStatus.textContent =
           collection.length + " sounds saved on this device.";
       } catch {

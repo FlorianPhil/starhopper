@@ -32,14 +32,14 @@ reliability decision.
 
 - Large Play/Pause control.
 - Visible playback state and current mode.
-- Five flight modes, including Emergency.
-- Compact soundtrack transport above the sound banks. Each pad displays the waveform and duration of the recording. Soft bank colors distinguish Defense, Weapons, Engineering, Droids, Flight and Crew.
+- Five flight modes, including Emergency, share one row. A small circular picture sits above each mode name.
+- Compact soundtrack transport above the sound banks. Each pad leads with a round picture of its sound source. Character voices use close-cropped portraits. The name, waveform and duration sit beside the picture. Soft bank colors distinguish Defense, Weapons, Engineering, Droids, Flight and Crew.
 - Operation SFX buttons from real processed source sounds.
 - One tap triggers a decoded sample over any playing music.
 - Offline saving and a local Emergency soundtrack picker under Before the ride.
 
 All controls must be thumb-sized and readable on mobile. Avoid precision
-dragging, custom sliders, small icons, nested panels, and visual complexity that
+dragging, custom sliders, small tap targets, nested panels, and visual complexity that
 does not improve the audio experience.
 
 ## Motion

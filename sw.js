@@ -1,4 +1,4 @@
-const SW_VERSION = "starhopper-v7";
+const SW_VERSION = "starhopper-v8";
 const SHELL_CACHE = `${SW_VERSION}-shell`;
 const OFFLINE_CACHE_PREFIX = "starhopper-offline-ready-";
 const COMPLETE_MARKER = new URL("__offline-cache-complete__", self.registration.scope).href;
@@ -12,7 +12,10 @@ const SHELL_FILES = [
   "js/pads.js",
   "offline.js",
   "manifest.webmanifest",
-  "img/icon.svg"
+  "img/icon.svg",
+  ...["combat", "cruise", "stealth", "warp", "emergency",
+    "scanner", "shields", "thruster", "alert", "radio", "confirm", "comet", "cookie"]
+    .map((name) => `img/deck/${name}.webp`)
 ];
 
 const MEDIA_FILES = [
