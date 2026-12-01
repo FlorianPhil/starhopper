@@ -36,11 +36,12 @@ header,
 }
 header {
   justify-content: space-between;
+  gap: 8px;
   padding: 3px 1px 12px;
   border-bottom: 2px solid #6d8589;
   margin-bottom: 14px;
 }
-header > span:last-child,
+.deck-tagline,
 small,
 #banks,
 .clip-preview,
@@ -48,7 +49,7 @@ small,
 summary {
   font-family: var(--mono);
 }
-header > span:last-child {
+.deck-tagline {
   font-size: 10px;
   letter-spacing: 0.09em;
   color: var(--muted);
@@ -86,6 +87,17 @@ summary:focus-visible {
 }
 button:disabled {
   opacity: 0.55;
+}
+#fullscreen-toggle {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-color: #60757c;
+  background: #263740;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 .display {
   border: 1px solid #41525a;
@@ -414,7 +426,46 @@ details button {
 input {
   max-width: 100%;
 }
+main.fullscreen-view {
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  background: #101820;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-top: max(16px, env(safe-area-inset-top));
+}
+body.sh-expanded {
+  overflow: hidden;
+}
+main.fullscreen-view header {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  background: #101820;
+  padding-top: max(3px, env(safe-area-inset-top));
+}
+main.fullscreen-view header {
+  margin-bottom: 8px;
+  padding-bottom: 7px;
+}
+main.fullscreen-view .wordmark {
+  gap: 6px;
+  font-size: 15px;
+}
+main.fullscreen-view .wordmark img {
+  width: 24px;
+  height: 24px;
+}
+main.fullscreen-view .soundboard {
+  margin-top: 12px;
+}
 @media (max-width: 420px) {
+  header > .deck-tagline {
+    display: none;
+  }
   #caption {
     display: none;
   }
