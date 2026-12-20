@@ -21,7 +21,9 @@ export default {
     const plain = await crypto.subtle.decrypt({name:"AES-GCM",iv:bytes.slice(0,12)},key,bytes.subarray(12));
     const html = new Response(plain).body.pipeThrough(new DecompressionStream("gzip"));
     return new HTMLRewriter().on("head", {
-      element(head) { head.prepend(`<meta name="robots" content="${directives}">`,{html:true}); }
+      element(head) { head.prepend(`<meta name="robots" content="${directives}"><link rel="stylesheet" href="https://florianp.com/doodle-hop/game-credit.css">`, {html:true}); }
+    }).on("main", {
+      element(main) { main.append(`<footer class="game-credit" style="margin-top:20px;color:#b8cbd2">made just for fun by<i class="ink" role="img" aria-label="Florian P."></i></footer>`, {html:true}); }
     }).transform(new Response(html,{headers}));
   }
 };
